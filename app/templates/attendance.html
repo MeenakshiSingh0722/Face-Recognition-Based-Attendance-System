@@ -1,153 +1,198 @@
 {% extends "base.html" %}
-{% block content %}
-<section class="card">
-  <h2>Mark Attendance</h2>
-  <div class="grid">
-    <label>Subject <select id="subject"><option value="">(Choose)</option></select></label>
-    <label>Class/Section <input id="cls" type="text" placeholder="e.g., CSE-A"></label>
-  </div>
-  <div class="grid">
-    <label>Camera <select id="cameraList"><option value="default">Default</option></select></label>
-    <label>Device ID (optional) <input id="deviceId" type="text" placeholder="e.g., lab-1"></label>
-  </div>
-  <div class="controls">
-    <button id="start">Start Camera</button>
-    <button id="mark">Mark</button>
-    <label style="display:inline-block; margin-left:8px;"><input type="checkbox" id="autoScan"> Auto-scan (group photo)</label>
-  </div>
-  <video id="video" autoplay playsinline></video>
-  <canvas id="canvas" style="display:none;"></canvas>
-  <div id="result"></div>
-</section>
 
-<script>
-const video2 = document.getElementById('video');
-const canvas2 = document.getElementById('canvas');
-const result = document.getElementById('result');
-let stream2 = null;
+{% block title %}Take Attendance{% endblock %}
+{% block page_title %}Take Attendance{% endblock %}
 
-async function populateCameras() {
-  const cams = await navigator.mediaDevices.enumerateDevices();
-  const videoInputs = cams.filter(c => c.kind === 'videoinput');
-  const sel = document.getElementById('cameraList');
-  sel.innerHTML = '';
-  videoInputs.forEach((v, i) => {
-    const opt = document.createElement('option'); opt.value = v.deviceId; opt.textContent = v.label || 'Camera ' + (i+1);
-    sel.appendChild(opt);
-  });
-}
-
-document.addEventListener('DOMContentLoaded', populateCameras);
-
-document.getElementById('start').onclick = async () => {
-  const cam = document.getElementById('cameraList').value;
-  if (stream2) {
-    stream2.getTracks().forEach(t => t.stop());
-    stream2 = null;
-  }
-  const constraints = cam && cam !== 'default' ? { video: { deviceId: { exact: cam } }, audio: false } : { video: true, audio: false };
-  stream2 = await navigator.mediaDevices.getUserMedia(constraints);
-  video2.srcObject = stream2;
-};
-
-// Mark will capture two frames ~800ms apart and send both for liveness
-document.getElementById('mark').onclick = async () => {
-  if (!stream2) return;
-  const w = 480, h = 360;
-  canvas2.width = w; canvas2.height = h;
-  const ctx = canvas2.getContext('2d');
-  // first frame
-  ctx.drawImage(video2, 0, 0, w, h);
-  canvas2.toBlob(async (blob1) => {
-    // wait a bit for slight movement
-    await new Promise(r => setTimeout(r, 800));
-    ctx.drawImage(video2, 0, 0, w, h);
-    canvas2.toBlob(async (blob2) => {
-      const fd = new FormData();
-      fd.append('image', blob1, 'frame1.jpg');
-      fd.append('image2', blob2, 'frame2.jpg');
-      fd.append('subject', document.getElementById('subject').value);
-      fd.append('class_section', document.getElementById('cls').value);
-      const did = document.getElementById('deviceId').value || 'browser';
-      fd.append('device_id', did);
-      const res = await fetch('/api/recognize', { method: 'POST', body: fd });
-      const data = await res.json();
-      if (data.ok) {
-        result.innerHTML = data.results.map(r => r.match ? `✅ ${r.name} (${r.roll})` : (r.reason === 'liveness_failed' ? `⚠️ Liveness failed` : `❌ No match (dist=${r.distance?.toFixed ? r.distance.toFixed(3) : r.distance})`)).join('<br>');
-      } else {
-        result.textContent = "Error: " + (data.error || 'unknown');
-      }
-    }, 'image/jpeg', 0.9);
-  }, 'image/jpeg', 0.9);
-};
-
-// populate subject dropdown based on timetable JSON
-async function loadTimetable() {
-  try {
-    const res = await fetch('/static/timetable.json');
-    const data = await res.json();
-    const sel = document.getElementById('subject');
-    sel.innerHTML = '<option value="">(Choose)</option>';
-    // If class provided prefill
-    const clsInput = document.getElementById('cls');
-    function buildOptionsForClass(cls) {
-      sel.innerHTML = '<option value="">(Choose)</option>';
-      const arr = data[cls] || data['Common'] || [];
-      arr.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
-    }
-    document.getElementById('cls').addEventListener('change', (e) => buildOptionsForClass(e.target.value));
-    // initial
-    buildOptionsForClass(document.getElementById('cls').value);
-  } catch (e) {
-    console.warn('Could not load timetable', e);
-  }
-}
-loadTimetable();
-</script>
+{% block live_badge %}
+<div class="live-badge" id="session-badge" style="display:none;">
+  <div class="live-dot"></div>
+  LIVE
+</div>
 {% endblock %}
 
+{% block content %}
+<div class="glass animate d1" style="border-radius: 12px; padding: 14px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+  <div style="display: flex; gap: 12px; align-items: center;">
+    <select class="glass" style="min-width: 180px; height: 36px; border-radius: 20px; padding: 0 16px;">
+      <option>Data Structures</option>
+      <option>DBMS</option>
+      <option>OS</option>
+      <option>CN</option>
+      <option>Maths</option>
+    </select>
+    <select class="glass" style="height: 36px; border-radius: 20px; padding: 0 16px;">
+      <option>Section A</option>
+      <option>Section B</option>
+      <option>Section C</option>
+      <option>Section D</option>
+    </select>
+    <div class="pill glass" style="padding: 8px 16px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; margin-right: 8px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      May 7, 2026
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 12px; align-items: center;">
+    <div id="session-timer" style="display: none; font-family: 'Instrument Serif', serif; font-style: italic; font-size: 18px; color: var(--green); margin-right: 12px;">
+      00:04:32
+    </div>
+    <button id="session-btn" class="btn btn-indigo" style="height: 36px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      Start Session
+    </button>
+    <button class="btn btn-ghost" style="height: 36px; padding: 0 16px; font-size: 13px;">Mark All Present</button>
+  </div>
+</div>
+
+<div class="grid animate d2" style="grid-template-columns: 2fr 1fr; gap: 16px;">
+  <!-- Camera + Detection -->
+  <div class="glass" style="border-radius: 16px; overflow: hidden;">
+    <div class="feed-container" style="aspect-ratio: 4/3;">
+      <div id="video-placeholder" class="camera-placeholder">
+        <div class="spinner-outer">
+          <div class="spinner-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 32px; height: 32px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+        </div>
+        <div class="feed-text">Awaiting camera stream</div>
+      </div>
+      <video id="webcam" autoplay playsinline style="width: 100%; height: 100%; object-fit: cover; display: none;"></video>
+      
+      <!-- Multi-detection Overlay Demo -->
+      <div id="detections-overlay" style="display: none;">
+        <div class="detection-box" style="top: 20%; left: 15%; width: 20%; height: 25%; border-color: var(--green);">
+          <div class="corner top-left" style="border-color: #4ade80;"></div>
+          <div class="corner top-right" style="border-color: #4ade80;"></div>
+          <div class="corner bottom-left" style="border-color: #4ade80;"></div>
+          <div class="corner bottom-right" style="border-color: #4ade80;"></div>
+          <div class="detection-label" style="top: -20px; color: #4ade80;">Arjun Sharma · 97.2%</div>
+        </div>
+        <div class="detection-box" style="top: 40%; left: 50%; width: 18%; height: 22%; border-color: var(--green);">
+          <div class="corner top-left" style="border-color: #4ade80;"></div>
+          <div class="corner top-right" style="border-color: #4ade80;"></div>
+          <div class="corner bottom-left" style="border-color: #4ade80;"></div>
+          <div class="corner bottom-right" style="border-color: #4ade80;"></div>
+          <div class="detection-label" style="top: -20px; color: #4ade80;">Priya Gupta · 94.8%</div>
+        </div>
+        <div class="detection-box" style="top: 15%; left: 70%; width: 15%; height: 20%; border-color: var(--amber);">
+          <div class="corner top-left" style="border-color: #fbbf24;"></div>
+          <div class="corner top-right" style="border-color: #fbbf24;"></div>
+          <div class="corner bottom-left" style="border-color: #fbbf24;"></div>
+          <div class="corner bottom-right" style="border-color: #fbbf24;"></div>
+          <div class="detection-label" style="top: -20px; color: #fbbf24;">Unknown · 68.1%</div>
+        </div>
+      </div>
+
+      <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 12px 20px; background: linear-gradient(transparent, rgba(0,0,0,0.7)); display: flex; justify-content: space-between; font-size: 11px; color: var(--text2);">
+        <span>3 faces detected</span>
+        <span>Avg Confidence: 94.1%</span>
+        <span>24 fps</span>
+      </div>
+    </div>
+
+    <div style="padding: 16px 20px; display: flex; gap: 10px;">
+      <div class="pill pill-green">47 Marked Present</div>
+      <div class="pill pill-amber">3 Late</div>
+      <div class="pill pill-red">8 Not Detected</div>
+      <div class="pill glass" style="color: var(--text3);">0 Unknown</div>
+    </div>
+  </div>
+
+  <!-- Live Marking -->
+  <div class="glass" style="border-radius: 16px; display: flex; flex-direction: column;">
+    <div class="card-header">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <h3>Live Marking</h3>
+        <svg id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; color: var(--text3);"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      </div>
+    </div>
+    
+    <div style="padding: 12px 18px;">
+      <div style="position: relative;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text3);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search student..." style="padding-left: 36px; height: 36px; font-size: 13px;">
+      </div>
+    </div>
+
+    <div style="flex: 1; overflow-y: auto; max-height: 480px;">
+      {% set students = [
+        {'name': 'Arjun Sharma', 'roll': 'CS-22-047', 'status': 'Present', 'initials': 'AS', 'color': '#6366f1'},
+        {'name': 'Priya Gupta', 'roll': 'CS-22-031', 'status': 'Present', 'initials': 'PG', 'color': '#22c55e'},
+        {'name': 'Rahul Kumar', 'roll': 'CS-22-058', 'status': 'Late', 'initials': 'RK', 'color': '#f59e0b'},
+        {'name': 'Neha Mishra', 'roll': 'CS-22-019', 'status': 'Present', 'initials': 'NM', 'color': '#ef4444'},
+        {'name': 'Amit Verma', 'roll': 'CS-22-012', 'status': 'Pending', 'initials': 'AV', 'color': '#818cf8'},
+        {'name': 'Deepak Singh', 'roll': 'CS-22-025', 'status': 'Pending', 'initials': 'DS', 'color': '#6366f1'},
+        {'name': 'Swati Rai', 'roll': 'CS-22-064', 'status': 'Absent', 'initials': 'SR', 'color': '#22c55e'}
+      ] %}
+      {% for s in students %}
+      <div style="padding: 10px 14px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); cursor: pointer;">
+        <div style="width: 32px; height: 32px; border-radius: 50%; background: {{ s.color }}; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600;">
+          {{ s.initials }}
+        </div>
+        <div style="flex: 1;">
+          <div style="font-size: 13px; font-weight: 500;">{{ s.name }}</div>
+          <div style="font-size: 11px; color: var(--text3);">{{ s.roll }}</div>
+        </div>
+        <span class="pill {% if s.status == 'Present' %}pill-green{% elif s.status == 'Late' %}pill-amber{% elif s.status == 'Absent' %}pill-red{% else %}glass{% endif %}">
+          {{ s.status }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div style="padding: 16px;">
+      <button class="btn btn-indigo btn-full">Export This Session</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
 <script>
-// Auto-scan mode: capture group photo and call /api/auto_scan
-let markedSet = new Set(); // client-side duplicate suppression for this session
-async function doAutoScan() {
-  if (!stream2) return;
-  const w = 1280, h = 720;
-  canvas2.width = w; canvas2.height = h;
-  const ctx = canvas2.getContext('2d');
-  ctx.drawImage(video2, 0, 0, w, h);
-  canvas2.toBlob(async (blob) => {
-    const fd = new FormData();
-    fd.append('image', blob, 'group.jpg');
-    fd.append('subject', document.getElementById('subject').value);
-    fd.append('class_section', document.getElementById('cls').value);
-    fd.append('device_id', document.getElementById('deviceId').value || 'browser');
-    const res = await fetch('/api/auto_scan', { method: 'POST', body: fd });
-    const data = await res.json();
-    if (data.ok) {
-      const newMatches = [];
-      data.matches.forEach(m => {
-        if (!markedSet.has(m.student_id)) {
-          markedSet.add(m.student_id);
-          newMatches.push(`✅ ${m.name} (${m.roll})`);
-        }
-      });
-      if (newMatches.length) {
-        result.innerHTML = (result.innerHTML ? result.innerHTML + '<br>' : '') + newMatches.join('<br>');
-      } else {
-        result.innerHTML = result.innerHTML || 'No new matches';
+  const sessionBtn = document.getElementById('session-btn');
+  const sessionBadge = document.getElementById('session-badge');
+  const sessionTimer = document.getElementById('session-timer');
+  const video = document.getElementById('webcam');
+  const placeholder = document.getElementById('video-placeholder');
+  const detections = document.getElementById('detections-overlay');
+
+  let isActive = false;
+
+  sessionBtn.onclick = async () => {
+    if (!isActive) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        video.style.display = 'block';
+        placeholder.style.display = 'none';
+        detections.style.display = 'block';
+        
+        sessionBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><rect x="6" y="6" width="12" height="12"/></svg> End Session';
+        sessionBtn.className = 'btn btn-full';
+        sessionBtn.style.background = 'var(--red)';
+        
+        sessionBadge.style.display = 'flex';
+        sessionTimer.style.display = 'block';
+        isActive = true;
+      } catch (err) {
+        alert("Camera access denied");
       }
     } else {
-      console.warn(data);
+      const stream = video.srcObject;
+      const tracks = stream.getTracks();
+      tracks.forEach(track => track.stop());
+      video.style.display = 'none';
+      placeholder.style.display = 'flex';
+      detections.style.display = 'none';
+      
+      sessionBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Start Session';
+      sessionBtn.className = 'btn btn-indigo';
+      sessionBtn.style.background = 'var(--indigo)';
+      
+      sessionBadge.style.display = 'none';
+      sessionTimer.style.display = 'none';
+      isActive = false;
     }
-  }, 'image/jpeg', 0.9);
-}
-
-document.getElementById('autoScan').addEventListener('change', (e) => {
-  if (e.target.checked) {
-    // periodically auto-scan every 5 seconds
-    window._autoScanInterval = setInterval(doAutoScan, 5000);
-  } else {
-    if (window._autoScanInterval) clearInterval(window._autoScanInterval);
-  }
-});
+  };
 </script>
+{% endblock %}

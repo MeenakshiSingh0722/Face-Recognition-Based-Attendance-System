@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Student Profile{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+
+{% block content %}
+<div class="animate d1" style="margin-bottom: 24px;">
+  <a href="{{ url_for('reports_page') }}" class="btn btn-ghost" style="height: 32px; font-size: 12px; margin-bottom: 16px;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; margin-right: 6px;"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    Back to Reports
+  </a>
+
+  <div class="glass" style="border-radius: 16px; padding: 24px; display: flex; align-items: center; gap: 32px;">
+    <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--indigo), #818cf8); display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-style: italic; font-size: 32px;">
+      AS
+    </div>
+    <div style="flex: 1;">
+      <h1 style="font-size: 32px; margin-bottom: 4px;">Arjun Sharma</h1>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="font-size: 14px; color: var(--text2);">CS-22-047</span>
+        <div style="width: 4px; height: 4px; border-radius: 50%; background: var(--border);"></div>
+        <div class="pill glass">CSE</div>
+        <div class="pill glass">Sem 4</div>
+        <div class="pill glass">Section A</div>
+      </div>
+      <div style="font-size: 11px; color: var(--text3); margin-top: 8px;">Enrolled 12 Jan 2026</div>
+    </div>
+    <div style="text-align: right;">
+      <div class="stat-number" style="font-size: 48px; color: var(--green); line-height: 1;">94%</div>
+      <div style="font-size: 12px; color: var(--text3); margin-bottom: 8px;">Overall Attendance</div>
+      <div class="pill pill-green">Good Standing</div>
+    </div>
+  </div>
+</div>
+
+<div class="stats-row animate d2">
+  <div class="stat-card glass">
+    <div class="stat-number">44</div>
+    <div class="stat-label">Present</div>
+  </div>
+  <div class="stat-card glass">
+    <div class="stat-number">5</div>
+    <div class="stat-label">Absent</div>
+  </div>
+  <div class="stat-card glass">
+    <div class="stat-number">3</div>
+    <div class="stat-label">Late</div>
+  </div>
+  <div class="stat-card glass">
+    <div class="stat-number" style="color: var(--indigo2);">89.8%</div>
+    <div class="stat-label">This Month</div>
+  </div>
+</div>
+
+<div class="main-grid animate d3">
+  <!-- History Table -->
+  <div class="glass" style="border-radius: 16px;">
+    <div class="card-header">
+      <h3>Attendance History</h3>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Subject</th>
+            <th>Time In</th>
+            <th>Status</th>
+            <th>Confidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for date in ['07 May', '06 May', '05 May', '04 May', '01 May'] %}
+          <tr>
+            <td>{{ date }}</td>
+            <td>Data Structures</td>
+            <td>09:02 AM</td>
+            <td><span class="pill pill-green">Present</span></td>
+            <td>97.2%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Subject Breakdown -->
+  <div class="glass" style="border-radius: 16px; padding: 18px;">
+    <h3 style="margin-bottom: 20px;">By Subject</h3>
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      {% set subjects = [
+        {'name': 'Data Structures', 'val': 92, 'count': '23/25'},
+        {'name': 'DBMS', 'val': 88, 'count': '22/25'},
+        {'name': 'OS', 'val': 84, 'count': '21/25'},
+        {'name': 'CN', 'val': 96, 'count': '24/25'},
+        {'name': 'Maths', 'val': 80, 'count': '20/25'}
+      ] %}
+      {% for s in subjects %}
+      <div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+          <span>{{ s.name }}</span>
+          <span style="font-weight: 600;">{{ s.val }}%</span>
+        </div>
+        <div style="height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; margin-bottom: 2px;">
+          <div style="height: 100%; width: {{ s.val }}%; background: var(--indigo); border-radius: 4px;"></div>
+        </div>
+        <div style="font-size: 10px; color: var(--text3);">{{ s.count }} classes</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

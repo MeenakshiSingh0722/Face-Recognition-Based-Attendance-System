@@ -1,12 +1,238 @@
 {% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block live_badge %}
+<div class="live-badge">
+  <div class="live-dot"></div>
+  LIVE
+</div>
+{% endblock %}
+
 {% block content %}
-<section class="card">
-  <h1>Welcome 👋</h1>
-  <p>This is a college-ready, on-device face attendance system.</p>
-  <ul>
-    <li>Use <b>Enroll</b> to add students.</li>
-    <li>Use <b>Attendance</b> to mark attendance.</li>
-    <li>Use <b>Reports</b> to filter & export CSV.</li>
-  </ul>
-</section>
+<div class="stats-row animate d1">
+  <div class="stat-card glass">
+    <div class="stat-icon" style="background: rgba(34,197,94,0.12); color: #4ade80;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div class="stat-number">247</div>
+    <div class="stat-label">
+      Present Today
+      <span class="stat-change" style="color: #4ade80;">↑ +12</span>
+    </div>
+  </div>
+  <div class="stat-card glass">
+    <div class="stat-icon" style="background: rgba(239,68,68,0.12); color: #f87171;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
+    </div>
+    <div class="stat-number">31</div>
+    <div class="stat-label">
+      Absent Today
+      <span class="stat-change" style="color: #f87171;">↓ +4</span>
+    </div>
+  </div>
+  <div class="stat-card glass">
+    <div class="stat-icon" style="background: rgba(99,102,241,0.15); color: #818cf8;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+    </div>
+    <div class="stat-number">88.8%</div>
+    <div class="stat-label">
+      Attendance Rate
+      <span class="stat-change" style="color: #818cf8;">↑ +2.3%</span>
+    </div>
+  </div>
+  <div class="stat-card glass">
+    <div class="stat-icon" style="background: rgba(245,158,11,0.12); color: #fbbf24;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <div class="stat-number">99.2%</div>
+    <div class="stat-label">
+      Face Match Accuracy
+      <span class="stat-change" style="color: #fbbf24;">Stable</span>
+    </div>
+  </div>
+</div>
+
+<div class="main-grid">
+  <!-- Camera Feed -->
+  <div class="glass animate d2" style="border-radius: 16px;">
+    <div class="card-header">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <h3>Camera Feed — Room 204</h3>
+        <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+      </div>
+      <div class="pill pill-indigo">Confidence 94.7%</div>
+    </div>
+    <div class="feed-container">
+      <div class="camera-placeholder">
+        <div class="spinner-outer">
+          <div class="spinner-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 32px; height: 32px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+        </div>
+        <div class="feed-text">Awaiting camera stream</div>
+      </div>
+      <div class="scan-line"></div>
+      <div class="detection-box">
+        <div class="corner top-left"></div>
+        <div class="corner top-right"></div>
+        <div class="corner bottom-left"></div>
+        <div class="corner bottom-right"></div>
+        <div class="detection-label">
+          <span class="pill pill-indigo" style="font-size: 8px; padding: 1px 6px;">SCANNING...</span>
+        </div>
+      </div>
+    </div>
+    <div style="padding: 12px 18px; display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; gap: 10px;">
+        <a href="{{ url_for('attendance_page') }}" class="btn btn-indigo" style="height: 36px; font-size: 13px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Start Attendance
+        </a>
+        <a href="{{ url_for('enroll_page') }}" class="btn btn-ghost" style="height: 36px; font-size: 13px;">Enroll New</a>
+      </div>
+      <div style="font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 6px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 12px; height: 12px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Last scan: 2 min ago
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Detections -->
+  <div class="glass animate d3" style="border-radius: 16px; display: flex; flex-direction: column;">
+    <div class="card-header">
+      <h3>Recent Detections</h3>
+      <div class="pill pill-indigo">Today · 247</div>
+    </div>
+    <div style="flex: 1; overflow-y: auto; max-height: 400px;">
+      {% set detections = [
+        {'name': 'Arjun Sharma', 'roll': 'CS-22-047', 'time': '09:02', 'status': 'present', 'initials': 'AS', 'color': '#6366f1'},
+        {'name': 'Priya Gupta', 'roll': 'CS-22-031', 'time': '09:04', 'status': 'present', 'initials': 'PG', 'color': '#22c55e'},
+        {'name': 'Rahul Kumar', 'roll': 'CS-22-058', 'time': '09:11', 'status': 'late', 'initials': 'RK', 'color': '#f59e0b'},
+        {'name': 'Neha Mishra', 'roll': 'CS-22-019', 'time': '09:03', 'status': 'present', 'initials': 'NM', 'color': '#ef4444'},
+        {'name': 'Vikram Singh', 'roll': 'CS-22-072', 'time': '09:07', 'status': 'present', 'initials': 'VS', 'color': '#6366f1'},
+        {'name': 'Anjali Pandey', 'roll': 'CS-22-004', 'time': '09:15', 'status': 'late', 'initials': 'AP', 'color': '#22c55e'},
+        {'name': 'Sanjay Kapoor', 'roll': 'CS-22-083', 'time': '09:01', 'status': 'present', 'initials': 'SK', 'color': '#f59e0b'},
+        {'name': 'Divya Tiwari', 'roll': 'CS-22-026', 'time': '09:09', 'status': 'present', 'initials': 'DT', 'color': '#818cf8'}
+      ] %}
+      {% for item in detections %}
+      <div style="padding: 10px 18px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border);">
+        <div style="width: 34px; height: 34px; border-radius: 50%; background: {{ item.color }}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;">
+          {{ item.initials }}
+        </div>
+        <div style="flex: 1;">
+          <div style="font-size: 13px; font-weight: 500;">{{ item.name }}</div>
+          <div style="font-size: 11px; color: var(--text3);">{{ item.roll }}</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 11px; margin-bottom: 2px;">{{ item.time }}</div>
+          <div style="width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: {% if item.status == 'present' %}#22c55e{% else %}#f59e0b{% endif %};"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <a href="{{ url_for('reports_page') }}" class="btn btn-ghost" style="border-radius: 0; border: none; border-top: 1px solid var(--border); font-size: 12px;">View all records →</a>
+  </div>
+</div>
+
+<div class="grid animate d4" style="grid-template-columns: 2fr 1fr; gap: 16px;">
+  <!-- Attendance Log -->
+  <div class="glass" style="border-radius: 16px;">
+    <div class="card-header">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <h3>Attendance Log</h3>
+        <div class="pill pill-indigo">CSE Sem 4</div>
+      </div>
+      <button class="btn btn-ghost" style="height: 30px; padding: 0 12px; font-size: 11px;">Export CSV</button>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Roll No</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Arjun Sharma</td>
+            <td>CS-22-047</td>
+            <td>09:02 AM</td>
+            <td><span class="pill pill-green">Present</span></td>
+          </tr>
+          <tr>
+            <td>Rahul Kumar</td>
+            <td>CS-22-058</td>
+            <td>09:11 AM</td>
+            <td><span class="pill pill-amber">Late</span></td>
+          </tr>
+          <tr>
+            <td>Priya Gupta</td>
+            <td>CS-22-031</td>
+            <td>09:04 AM</td>
+            <td><span class="pill pill-green">Present</span></td>
+          </tr>
+          <tr>
+            <td>Amit Verma</td>
+            <td>CS-22-012</td>
+            <td>-</td>
+            <td><span class="pill pill-red">Absent</span></td>
+          </tr>
+          <tr>
+            <td>Neha Mishra</td>
+            <td>CS-22-019</td>
+            <td>09:03 AM</td>
+            <td><span class="pill pill-green">Present</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Weekly Chart -->
+  <div class="glass" style="border-radius: 16px; padding: 18px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h3 class="heading-serif">Weekly Attendance</h3>
+      <span style="font-size: 12px; color: var(--indigo2);">This Week</span>
+    </div>
+    <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+      <div>
+        <div class="stat-number" style="font-size: 20px;">278</div>
+        <div style="font-size: 10px; color: var(--text3);">Enrolled</div>
+      </div>
+      <div style="width: 1px; background: var(--border);"></div>
+      <div>
+        <div class="stat-number" style="font-size: 20px; color: var(--green);">91.2%</div>
+        <div style="font-size: 10px; color: var(--text3);">Avg</div>
+      </div>
+      <div style="width: 1px; background: var(--border);"></div>
+      <div>
+        <div class="stat-number" style="font-size: 20px; color: var(--red);">8.8%</div>
+        <div style="font-size: 10px; color: var(--text3);">Absent</div>
+      </div>
+    </div>
+
+    {% set days = [
+      {'day': 'Mon', 'val': 94},
+      {'day': 'Tue', 'val': 89},
+      {'day': 'Wed', 'val': 96},
+      {'day': 'Thu', 'val': 88},
+      {'day': 'Fri', 'val': 20, 'faded': true}
+    ] %}
+    {% for d in days %}
+    <div style="margin-bottom: 12px;">
+      <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; color: {% if d.faded %}var(--text3){% else %}var(--text2){% endif %};">
+        <span>{{ d.day }}</span>
+        <span>{{ d.val }}%</span>
+      </div>
+      <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+        <div style="height: 100%; width: {{ d.val }}%; background: var(--indigo); border-radius: 3px; transition: width 1s ease; {% if d.faded %}opacity: 0.3;{% endif %}"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
 {% endblock %}

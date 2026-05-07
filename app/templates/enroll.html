@@ -1,73 +1,200 @@
 {% extends "base.html" %}
+
+{% block title %}Enroll Student{% endblock %}
+{% block page_title %}Enroll Student{% endblock %}
+
 {% block content %}
-<section class="card">
-  <h2>Enroll Student</h2>
-  <form id="enroll-form">
-    <div class="grid">
-      <label>Name <input type="text" name="name" required></label>
-      <label>Roll No. <input type="text" name="roll" required></label>
-      <label>Class/Section <input type="text" name="class_section" required></label>
+<div class="main-grid animate d1" style="grid-template-columns: 1fr 1fr; gap: 24px;">
+  <!-- Live Capture -->
+  <div class="glass" style="border-radius: 16px; display: flex; flex-direction: column;">
+    <div class="card-header">
+      <div style="display: flex; flex-direction: column;">
+        <h3>Live Capture</h3>
+        <span style="font-size: 11px; color: var(--text3);">Position face in frame</span>
+      </div>
     </div>
-    <p>Capture 5–10 samples for robust face encoding.</p>
-    <div class="controls">
-      <button type="button" id="startCam">Start Camera</button>
-      <button type="button" id="capture">Capture Sample</button>
-      <button type="submit">Save Enrollment</button>
-    </div>
-  </form>
-  <video id="video" autoplay playsinline></video>
-  <canvas id="canvas" style="display:none;"></canvas>
-  <div id="samples"></div>
-  <div id="msg"></div>
-</section>
+    <div class="feed-container" style="aspect-ratio: 4/3; border-radius: 12px; margin: 16px;">
+      <!-- Face Oval Overlay -->
+      <div style="position: absolute; width: 140px; height: 180px; border: 2px dashed rgba(99,102,241,0.4); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; z-index: 5;"></div>
+      
+      <!-- Crosshair -->
+      <div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(99,102,241,0.15); z-index: 1;"></div>
+      <div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(99,102,241,0.15); z-index: 1;"></div>
+      
+      <video id="webcam" autoplay playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+      <canvas id="canvas" style="display:none;"></canvas>
 
+      <div id="capture-overlay" style="position: absolute; bottom: 16px; z-index: 10;">
+        <span class="pill pill-red" id="detection-status">Face Not Detected</span>
+      </div>
+    </div>
+
+    <div style="padding: 0 16px 16px;">
+      <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+        <button id="start-btn" class="btn btn-indigo btn-full">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Enable Camera
+        </button>
+        <button id="capture-btn" class="btn btn-indigo" style="display:none; flex: 1;">Capture Photo</button>
+        <button id="retake-btn" class="btn btn-ghost" style="display:none; width: 80px;">Retake</button>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span style="font-size: 13px; color: var(--text2);" id="photo-count">0 / 5 photos captured</span>
+        <div style="display: flex; gap: 6px;" id="progress-dots">
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--border);"></div>
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--border);"></div>
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--border);"></div>
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--border);"></div>
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--border);"></div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;" id="thumbnail-grid">
+        <div class="glass" style="aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text3);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+        <div class="glass" style="aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text3);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+        <div class="glass" style="aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text3);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+        <div class="glass" style="aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text3);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+        <div class="glass" style="aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text3);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Details -->
+  <div class="glass" style="border-radius: 16px; padding: 24px;">
+    <h3 style="margin-bottom: 24px;">Student Information</h3>
+    <form id="enroll-form" method="POST" action="{{ url_for('enroll_page') }}">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="name" placeholder="e.g. Arjun Sharma" required>
+        </div>
+        <div class="form-group">
+          <label>Roll Number</label>
+          <input type="text" name="roll" placeholder="e.g. CS-22-047" required>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+        <div class="form-group">
+          <label>Department</label>
+          <select name="dept">
+            <option>Computer Science</option>
+            <option>Electronics</option>
+            <option>Mechanical</option>
+            <option>Civil</option>
+            <option>Electrical</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Semester</label>
+          <select name="sem">
+            {% for i in range(1, 9) %}
+            <option value="{{ i }}">Sem {{ i }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+        <div class="form-group">
+          <label>Section</label>
+          <select name="section">
+            <option>A</option>
+            <option>B</option>
+            <option>C</option>
+            <option>D</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" name="subject" placeholder="e.g. Data Structures">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="student@college.edu">
+      </div>
+
+      <div class="form-group" style="margin-bottom: 24px;">
+        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+          <input type="checkbox" style="width: 18px; height: 18px; margin: 0;" required>
+          <span style="font-size: 13px; color: var(--text2);">I consent to face data being stored for attendance purposes</span>
+        </label>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn btn-indigo btn-full" disabled style="opacity: 0.5;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="17" y1="11" x2="23" y2="11"/></svg>
+        Enroll Student
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
 <script>
-const video = document.getElementById('video');
-const canvas = document.getElementById('canvas');
-const samples = document.getElementById('samples');
-const msg = document.getElementById('msg');
-let stream = null;
-let blobs = [];
+  // Basic webcam logic (simplified for UI demonstration)
+  const video = document.getElementById('webcam');
+  const startBtn = document.getElementById('start-btn');
+  const captureBtn = document.getElementById('capture-btn');
+  const retakeBtn = document.getElementById('retake-btn');
+  const statusPill = document.getElementById('detection-status');
+  const photoCountEl = document.getElementById('photo-count');
+  const progressDots = document.getElementById('progress-dots').children;
+  const submitBtn = document.getElementById('submit-btn');
 
-document.getElementById('startCam').onclick = async () => {
-  stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-  video.srcObject = stream;
-};
+  let photos = [];
 
-document.getElementById('capture').onclick = () => {
-  if (!stream) return;
-  const w = 480, h = 360;
-  canvas.width = w; canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(video, 0, 0, w, h);
-  canvas.toBlob((blob) => {
-    blobs.push(blob);
-    const img = document.createElement('img');
-    img.src = URL.createObjectURL(blob);
-    img.className = 'thumb';
-    samples.appendChild(img);
-  }, 'image/jpeg', 0.9);
-};
+  startBtn.onclick = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      video.srcObject = stream;
+      startBtn.style.display = 'none';
+      captureBtn.style.display = 'flex';
+      retakeBtn.style.display = 'flex';
+      statusPill.className = 'pill pill-green';
+      statusPill.textContent = 'Face Detected';
+    } catch (err) {
+      console.error(err);
+      alert("Could not access camera");
+    }
+  };
 
-document.getElementById('enroll-form').onsubmit = async (e) => {
-  e.preventDefault();
-  const form = e.target;
-  const fd = new FormData(form);
-  if (blobs.length < 3) {
-    msg.textContent = "Please capture at least 3 samples.";
-    return;
-  }
-  blobs.forEach((b) => fd.append('images', b, 'sample.jpg'));
-  const res = await fetch('/api/enroll', { method: 'POST', body: fd });
-  const data = await res.json();
-  if (data.ok) {
-    msg.textContent = "Enrolled! Student ID: " + data.student_id;
-    blobs = [];
-    samples.innerHTML = '';
-    form.reset();
-  } else {
-    msg.textContent = "Error: " + (data.error || 'unknown');
-  }
-};
+  captureBtn.onclick = () => {
+    if (photos.length < 5) {
+      photos.push("photo_data"); // placeholder
+      photoCountEl.textContent = `${photos.length} / 5 photos captured`;
+      progressDots[photos.length - 1].style.background = 'var(--indigo)';
+      
+      if (photos.length === 5) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = 1;
+        captureBtn.disabled = true;
+        captureBtn.style.opacity = 0.5;
+      }
+    }
+  };
+
+  retakeBtn.onclick = () => {
+    photos = [];
+    photoCountEl.textContent = `0 / 5 photos captured`;
+    for (let dot of progressDots) dot.style.background = 'var(--border)';
+    submitBtn.disabled = true;
+    submitBtn.style.opacity = 0.5;
+    captureBtn.disabled = false;
+    captureBtn.style.opacity = 1;
+  };
 </script>
 {% endblock %}

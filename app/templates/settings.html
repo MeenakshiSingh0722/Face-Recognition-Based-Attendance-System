@@ -1,12 +1,76 @@
 {% extends "base.html" %}
+
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
 {% block content %}
-<section class="card">
-  <h2>Settings (Admin) / सेटिंग्स (एडमिन)</h2>
-  <form method="post">
-    <label>Tolerance (face distance) <input name="tolerance" value="{{ settings.tolerance }}" required></label>
-    <p>Lower tolerance = stricter matching (try 0.35–0.55).</p>
-    <div class="controls"><button type="submit">Save</button></div>
-  </form>
-  <p>Last updated: {{ settings.last_updated }}</p>
-</section>
+<div class="animate d1" style="display: grid; grid-template-columns: 280px 1fr; gap: 24px;">
+  <!-- Settings Nav -->
+  <aside class="glass" style="border-radius: 16px; padding: 8px; height: fit-content;">
+    <nav style="display: flex; flex-direction: column; gap: 4px;">
+      <a href="#" class="btn btn-ghost" style="justify-content: flex-start; background: rgba(99,102,241,0.15); color: var(--indigo2); border: none; border-radius: 8px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        General
+      </a>
+      <a href="#" class="btn btn-ghost" style="justify-content: flex-start; border: none; border-radius: 8px;">Camera & Detection</a>
+      <a href="#" class="btn btn-ghost" style="justify-content: flex-start; border: none; border-radius: 8px;">Notifications</a>
+      <a href="#" class="btn btn-ghost" style="justify-content: flex-start; border: none; border-radius: 8px;">Security & Auth</a>
+      <a href="#" class="btn btn-ghost" style="justify-content: flex-start; border: none; border-radius: 8px;">Data & Storage</a>
+      <a href="#" class="btn btn-ghost" style="justify-content: flex-start; border: none; border-radius: 8px;">Account</a>
+      <a href="#" class="btn btn-ghost" style="justify-content: flex-start; border: none; border-radius: 8px;">About</a>
+    </nav>
+  </aside>
+
+  <!-- Settings Panel -->
+  <div class="glass" style="border-radius: 16px; padding: 24px; position: relative; min-height: 500px;">
+    <div id="general-panel">
+      <h3 style="margin-bottom: 24px;">General Settings</h3>
+      
+      <div style="display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border);">
+          <div>
+            <div style="font-size: 14px; font-weight: 500; margin-bottom: 2px;">College Name</div>
+            <div style="font-size: 12px; color: var(--text3);">Official name for reports</div>
+          </div>
+          <input type="text" value="Government Engineering College" style="width: 240px; height: 36px;">
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border);">
+          <div>
+            <div style="font-size: 14px; font-weight: 500; margin-bottom: 2px;">Department</div>
+            <div style="font-size: 12px; color: var(--text3);">Default department for enrollment</div>
+          </div>
+          <input type="text" value="Computer Science" style="width: 240px; height: 36px;">
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border);">
+          <div>
+            <div style="font-size: 14px; font-weight: 500; margin-bottom: 2px;">Academic Year</div>
+            <div style="font-size: 12px; color: var(--text3);">Current academic session</div>
+          </div>
+          <select style="width: 240px; height: 36px;">
+            <option>2025-2026</option>
+            <option>2026-2027</option>
+          </select>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border);">
+          <div>
+            <div style="font-size: 14px; font-weight: 500; margin-bottom: 2px;">Auto-backup</div>
+            <div style="font-size: 12px; color: var(--text3);">Sync records to cloud daily</div>
+          </div>
+          <div style="width: 40px; height: 20px; background: var(--indigo); border-radius: 10px; position: relative; cursor: pointer;">
+            <div style="position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; background: white; border-radius: 50%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save Bar -->
+    <div style="position: absolute; bottom: 24px; right: 24px; display: flex; gap: 12px;">
+      <button class="btn btn-ghost">Discard Changes</button>
+      <button class="btn btn-indigo">Save Settings</button>
+    </div>
+  </div>
+</div>
 {% endblock %}
