@@ -48,6 +48,7 @@ def load_user(user_id):
             return User(r[0], r[1], r[2])
     except Exception:
         return None
+
 @app.route("/login", methods=["GET", "POST"])
 def login_page():
     if request.method == 'GET':
@@ -170,9 +171,6 @@ def api_export_csv():
     filename = f"attendance_{datetime.datetime.utcnow().date()}.csv"
     return send_file(mem, mimetype="text/csv", as_attachment=True, download_name=filename)
 
-if __name__ == "__main__":
-    app.run(debug=True)
-
 
 # --- Simple auth & settings (appended) ---
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -189,7 +187,6 @@ except Exception:
     pass
 
 from flask import session, redirect, url_for
-
 
 @app.route('/logout')
 def logout():
@@ -231,7 +228,6 @@ def change_password():
         return render_template('change_password.html', error='Fill all fields')
     if new != confirm:
         return render_template('change_password.html', error='New passwords do not match')
-    # verify current password
     # verify current password
     user = get_user_by_username(current_user.username)
 
@@ -287,3 +283,6 @@ def api_auto_scan():
             unique_marked.add(sid)
             matches.append({"student_id": sid, "name": students[idx]["name"], "roll": students[idx]["roll"], "distance": dist})
     return jsonify({"ok": True, "matches": matches})
+
+if __name__ == "__main__":
+    app.run(debug=True)

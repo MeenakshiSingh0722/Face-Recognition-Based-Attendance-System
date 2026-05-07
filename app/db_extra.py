@@ -1,7 +1,7 @@
 import sqlite3, json, datetime
 from contextlib import contextmanager
 from pathlib import Path
-from .db import DB_PATH, get_conn  # reuse existing helpers
+from db import DB_PATH, get_conn  # reuse existing helpers
 
 SETTINGS_PATH = Path(__file__).resolve().parent.parent / "data" / "settings.json"
 
